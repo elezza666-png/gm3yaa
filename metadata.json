@@ -1,0 +1,6 @@
+{
+  "name": "منصة الجمعية الخيرية",
+  "description": "منصة رقمية متكاملة لإدارة أعمال الجمعية الخيرية، رعاية المستفيدين، التبرعات، المتطوعين، والحوكمة المؤسسية",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

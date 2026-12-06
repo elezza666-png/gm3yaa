@@ -1,0 +1,379 @@
+{
+  "entities": {
+    "Beneficiary": {
+      "title": "Beneficiary",
+      "description": "A beneficiary family record",
+      "type": "object",
+      "properties": {
+        "fileNumber": { "type": "string" },
+        "name": { "type": "string" },
+        "nid": { "type": "string" },
+        "rating": { "type": "number" },
+        "village": { "type": "string" },
+        "type": { "type": "string" },
+        "status": { "type": "string" },
+        "delegate": { "type": "string" },
+        "age": { "type": "number" },
+        "familyMembers": { "type": "array" },
+        "ratings": { "type": "array" },
+        "documentNotes": { "type": "string" },
+        "documentNotesUpdatedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Delivery": {
+      "title": "Delivery",
+      "description": "An aid delivery campaign",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "date": { "type": "string" },
+        "type": { "type": "string" },
+        "target": { "type": "number" },
+        "delivered": { "type": "number" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Project": {
+      "title": "Project",
+      "description": "A charity project",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "status": { "type": "string" },
+        "budget": { "type": "number" },
+        "spent": { "type": "number" },
+        "beneficiariesCount": { "type": "number" }
+      }
+    },
+    "Volunteer": {
+      "title": "Volunteer",
+      "description": "A volunteer record",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "role": { "type": "string" },
+        "tasks": { "type": "number" },
+        "rating": { "type": "number" },
+        "status": { "type": "string" }
+      }
+    },
+    "Committee": {
+      "title": "Committee",
+      "description": "A committee meeting",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string" },
+        "type": { "type": "string" },
+        "members": { "type": "number" },
+        "status": { "type": "string" },
+        "decisions": { "type": "string" }
+      }
+    },
+    "Settings": {
+      "title": "Settings",
+      "description": "Global settings",
+      "type": "object",
+      "properties": {
+        "general": { "type": "object" },
+        "lookups": { "type": "object" }
+      }
+    },
+    "NominationPoll": {
+      "title": "NominationPoll",
+      "description": "A private WhatsApp aid choice poll linked to a campaign",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "campaignName": { "type": "string", "maxLength": 200 },
+        "options": { "type": "array" },
+        "active": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "campaignName", "options", "active"]
+    },
+    "NominationResponse": {
+      "title": "NominationResponse",
+      "description": "A beneficiary choice response submitted via phone number",
+      "type": "object",
+      "properties": {
+        "pollId": { "type": "string", "maxLength": 128 },
+        "campaignName": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "choice": { "type": "string", "maxLength": 200 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending", "applied"] },
+        "beneficiaryId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["pollId", "phone", "choice", "status"]
+    },
+    "Receipt": {
+      "title": "Receipt",
+      "description": "Cash receipt or bank deposit slip with NGO accounting classification and membership subscription linkage",
+      "type": "object",
+      "properties": {
+        "receiptNumber": { "type": "string" },
+        "name": { "type": "string" },
+        "amount": { "type": "number" },
+        "notes": { "type": "string" },
+        "date": { "type": "string" },
+        "balance": { "type": "number" },
+        "type": { "type": "string" },
+        "category": { "type": "string" },
+        "accountingCode": { "type": "string" },
+        "fundType": { "type": "string" },
+        "paymentChannel": { "type": "string" },
+        "fiscalYear": { "type": "string" },
+        "projectOrCostCenter": { "type": "string" },
+        "linkedMemberId": { "type": "string" },
+        "membershipNo": { "type": "string" },
+        "memberName": { "type": "string" },
+        "subscriptionYear": { "type": "string" },
+        "coveredFrom": { "type": "string" },
+        "coveredTo": { "type": "string" },
+        "coveredMonthsCount": { "type": "number" },
+        "coveredPeriodLabel": { "type": "string" },
+        "settledPendingAmount": { "type": "number" },
+        "completionAmountPaid": { "type": "number" },
+        "documentStatus": { "type": "string" }
+      }
+    },
+    "GeneralAssemblyMember": {
+      "title": "GeneralAssemblyMember",
+      "description": "General Assembly member record linked to cash subscription receipts and unremitted pending deposits",
+      "type": "object",
+      "properties": {
+        "membershipNo": { "type": "string" },
+        "name": { "type": "string" },
+        "nid": { "type": "string" },
+        "phone": { "type": "string" },
+        "membershipType": { "type": "string" },
+        "paymentStatus": { "type": "string" },
+        "subscriptionAmount": { "type": "number" },
+        "receiptNo": { "type": "string" },
+        "linkedReceiptId": { "type": "string" },
+        "paymentDate": { "type": "string" },
+        "subscriptionYear": { "type": "string" },
+        "coveredFrom": { "type": "string" },
+        "coveredTo": { "type": "string" },
+        "coveredMonthsCount": { "type": "number" },
+        "coveredPeriodLabel": { "type": "string" },
+        "pendingDepositAmount": { "type": "number" },
+        "pendingDepositTargetAmount": { "type": "number" },
+        "pendingDepositTargetYear": { "type": "string" },
+        "pendingDepositEntries": { "type": "array" },
+        "settledPendingDepositsHistory": { "type": "array" },
+        "votingRight": { "type": "boolean" },
+        "status": { "type": "string" }
+      }
+    },
+    "DisbursementVoucher": {
+      "title": "DisbursementVoucher",
+      "description": "Administrative cash/bank disbursement voucher and petty cash advance or settlement record",
+      "type": "object",
+      "properties": {
+        "voucherNumber": { "type": "string", "maxLength": 40 },
+        "fiscalYear": { "type": "string", "maxLength": 30 },
+        "date": { "type": "string", "maxLength": 20 },
+        "voucherType": { "type": "string", "enum": ["cash_expense", "bank_expense", "petty_cash_advance", "petty_cash_settlement"] },
+        "paymentChannel": { "type": "string", "enum": ["cash", "bank_misr", "petty_cash"] },
+        "payeeName": { "type": "string", "maxLength": 200 },
+        "payeePhone": { "type": "string", "maxLength": 30 },
+        "payeeNationalId": { "type": "string", "maxLength": 30 },
+        "chequeOrRefNo": { "type": "string", "maxLength": 80 },
+        "boardMinuteId": { "type": "string", "maxLength": 128 },
+        "boardMinuteNumber": { "type": "string", "maxLength": 40 },
+        "boardDecisionRef": { "type": "string", "maxLength": 200 },
+        "disbursementBasis": { "type": "string", "maxLength": 300 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "projectName": { "type": "string", "maxLength": 200 },
+        "totalAmount": { "type": "number" },
+        "totalAmountInWords": { "type": "string", "maxLength": 400 },
+        "items": { "type": "array" },
+        "linkedAdvanceVoucherId": { "type": "string", "maxLength": 128 },
+        "linkedAdvanceVoucherNumber": { "type": "string", "maxLength": 40 },
+        "cashReturnedAmount": { "type": "number" },
+        "advanceSettled": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["draft", "approved", "posted"] },
+        "postedEntryId": { "type": "string", "maxLength": 128 },
+        "postedEntryNumber": { "type": "number" },
+        "secretaryName": { "type": "string", "maxLength": 150 },
+        "treasurerName": { "type": "string", "maxLength": 150 },
+        "approverRole": { "type": "string", "maxLength": 80 },
+        "approverName": { "type": "string", "maxLength": 150 },
+        "notes": { "type": "string", "maxLength": 1000 }
+      },
+      "required": ["voucherNumber", "date", "voucherType", "paymentChannel", "payeeName", "totalAmount", "status"]
+    },
+    "BoardMinute": {
+      "title": "BoardMinute",
+      "description": "Official Board of Directors meeting minute, attendance quorum, and Ministry of Social Solidarity decisions",
+      "type": "object",
+      "properties": {
+        "minuteNumber": { "type": "string", "maxLength": 40 },
+        "fiscalYear": { "type": "string", "maxLength": 30 },
+        "date": { "type": "string", "maxLength": 20 },
+        "time": { "type": "string", "maxLength": 20 },
+        "meetingType": { "type": "string", "enum": ["دوري", "طارئ"] },
+        "location": { "type": "string", "maxLength": 200 },
+        "attendees": { "type": "array" },
+        "quorumMet": { "type": "boolean" },
+        "totalActiveBoardCount": { "type": "number" },
+        "agenda": { "type": "string", "maxLength": 3000 },
+        "decisions": { "type": "array" },
+        "status": { "type": "string", "enum": ["draft", "approved"] },
+        "chairmanName": { "type": "string", "maxLength": 150 },
+        "secretaryName": { "type": "string", "maxLength": 150 },
+        "treasurerName": { "type": "string", "maxLength": 150 },
+        "notes": { "type": "string", "maxLength": 1000 }
+      },
+      "required": ["minuteNumber", "fiscalYear", "date", "meetingType", "status"]
+    },
+    "DonorRegistry": {
+      "title": "DonorRegistry",
+      "description": "Recurring donor, sponsor, and monthly sponsorship pledge tracking record",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 120 },
+        "donorType": { "type": "string", "enum": ["فرد", "مؤسسة / شركة", "فاعل خير"] },
+        "pledgeType": { "type": "string", "enum": ["كفالة شهرية", "تبرع موسمي", "داعم عام"] },
+        "monthlyPledgeAmount": { "type": "number" },
+        "pledgeDayOfMonth": { "type": "number" },
+        "preferredChannel": { "type": "string", "enum": ["نقدي", "تحويل بنكي", "عيني"] },
+        "linkedBeneficiaryNames": { "type": "string", "maxLength": 500 },
+        "lastContributionDate": { "type": "string", "maxLength": 20 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["نشط", "متوقف"] }
+      },
+      "required": ["name", "donorType", "pledgeType", "status"]
+    },
+    "InventoryStockMeta": {
+      "title": "InventoryStockMeta",
+      "description": "Minimum stock threshold, expiry date, and storage location metadata for live in-kind inventory items",
+      "type": "object",
+      "properties": {
+        "itemName": { "type": "string", "maxLength": 200 },
+        "ledgerCategory": { "type": "string", "maxLength": 150 },
+        "unit": { "type": "string", "maxLength": 60 },
+        "minStockThreshold": { "type": "number" },
+        "expiryDate": { "type": "string", "maxLength": 20 },
+        "storageLocation": { "type": "string", "maxLength": 200 },
+        "notes": { "type": "string", "maxLength": 500 }
+      },
+      "required": ["itemName", "ledgerCategory", "unit", "minStockThreshold"]
+    },
+    "OrgDocument": {
+      "title": "OrgDocument",
+      "description": "Institutional paperwork archive & physical/digital reference record for the association",
+      "type": "object",
+      "properties": {
+        "archiveCode": { "type": "string", "maxLength": 40 },
+        "title": { "type": "string", "maxLength": 250 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "التأسيس والتراخيص القانونية",
+            "التضامن الاجتماعي والحوكمة",
+            "المالية والبنوك والدفاتر",
+            "العقود والمقرات والأصول",
+            "الموظفون والمتطوعون",
+            "الصادر والوارد والمراسلات"
+          ]
+        },
+        "subType": { "type": "string", "maxLength": 120 },
+        "checklistKey": { "type": "string", "maxLength": 80 },
+        "correspondenceType": { "type": "string", "enum": ["وثيقة داخلية", "صادر", "وارد"] },
+        "officialRefNumber": { "type": "string", "maxLength": 100 },
+        "issuingAuthority": { "type": "string", "maxLength": 200 },
+        "issueDate": { "type": "string", "maxLength": 20 },
+        "expiryDate": { "type": "string", "maxLength": 20 },
+        "isPermanent": { "type": "boolean" },
+        "fiscalYear": { "type": "string", "maxLength": 30 },
+        "cabinet": { "type": "string", "maxLength": 120 },
+        "shelf": { "type": "string", "maxLength": 80 },
+        "binderName": { "type": "string", "maxLength": 160 },
+        "binderOrder": { "type": "string", "maxLength": 40 },
+        "copyType": { "type": "string", "enum": ["أصل", "صورة طبق الأصل", "صورة ضوئية", "نسخة إلكترونية"] },
+        "custodian": { "type": "string", "maxLength": 150 },
+        "fileUrl": { "type": "string", "maxLength": 1000 },
+        "fileName": { "type": "string", "maxLength": 250 },
+        "status": { "type": "string", "enum": ["ساري", "قيد التجديد", "منتهي", "أرشيف تاريخي"] },
+        "tags": { "type": "string", "maxLength": 300 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "createdBy": { "type": "string", "maxLength": 150 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["archiveCode", "title", "category", "correspondenceType", "binderName", "copyType", "status"]
+    }
+  },
+  "firestore": {
+    "/beneficiaries/{beneficiaryId}": {
+      "schema": { "$ref": "#/entities/Beneficiary" },
+      "description": "Beneficiaries collection"
+    },
+    "/deliveries/{deliveryId}": {
+      "schema": { "$ref": "#/entities/Delivery" },
+      "description": "Deliveries collection"
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Projects collection"
+    },
+    "/volunteers/{volunteerId}": {
+      "schema": { "$ref": "#/entities/Volunteer" },
+      "description": "Volunteers collection"
+    },
+    "/committees/{committeeId}": {
+      "schema": { "$ref": "#/entities/Committee" },
+      "description": "Committees collection"
+    },
+    "/settings/{settingsId}": {
+      "schema": { "$ref": "#/entities/Settings" },
+      "description": "Settings collection"
+    },
+    "/nomination_polls/{pollId}": {
+      "schema": { "$ref": "#/entities/NominationPoll" },
+      "description": "Private WhatsApp aid choice polls"
+    },
+    "/nomination_responses/{responseId}": {
+      "schema": { "$ref": "#/entities/NominationResponse" },
+      "description": "Beneficiary aid choice responses"
+    },
+    "/receipts/{receiptId}": {
+      "schema": { "$ref": "#/entities/Receipt" },
+      "description": "Cash receipts and bank deposit ledger"
+    },
+    "/general_assembly_members/{memberId}": {
+      "schema": { "$ref": "#/entities/GeneralAssemblyMember" },
+      "description": "General Assembly membership registry and subscription status"
+    },
+    "/disbursement_vouchers/{voucherId}": {
+      "schema": { "$ref": "#/entities/DisbursementVoucher" },
+      "description": "Cash, bank, and petty cash disbursement vouchers"
+    },
+    "/board_minutes/{minuteId}": {
+      "schema": { "$ref": "#/entities/BoardMinute" },
+      "description": "Official Board of Directors meeting minutes and decisions"
+    },
+    "/donors_registry/{donorId}": {
+      "schema": { "$ref": "#/entities/DonorRegistry" },
+      "description": "Recurring donors and sponsorship pledges registry"
+    },
+    "/inventory_stock_meta/{metaId}": {
+      "schema": { "$ref": "#/entities/InventoryStockMeta" },
+      "description": "Live in-kind inventory stock thresholds and expiry metadata"
+    },
+    "/org_documents/{docId}": {
+      "schema": { "$ref": "#/entities/OrgDocument" },
+      "description": "Association institutional paperwork archive and physical/digital reference directory"
+    }
+  }
+}

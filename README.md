@@ -1,11 +1,11 @@
-<div align="center">
+# منصة الإدارة الرقمية للجمعيات الخيرية (White-Label Template)
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+منصة رقمية متكاملة لإدارة أعمال الجمعيات الخيرية والمؤسسات الأهلية (المستفيدون، الأبحاث الاجتماعية، المتطوعون، المالية، والحوكمة المؤسسية).
 
-  <h1>Built with AI Studio</h2>
+## التشغيل السريع
 
-  <p>The fastest path from prompt to production with Gemini.</p>
-
-  <a href="https://aistudio.google.com/apps">Start building</a>
-
-</div>
+1. تثبيت الاعتماديات:
+   `npm install`
+2. نسخ ملف `.env.example` إلى `.env` وإضافة مفاتيح البيئة الخاصة بجمعيتك (أو اتباع دليل `SETUP_GUIDE.md` خطوة بخطوة).
+3. تشغيل التطبيق:
+   `npm run dev`

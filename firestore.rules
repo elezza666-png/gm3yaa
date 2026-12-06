@@ -1,0 +1,247 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDocPath() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+
+    function hasUserProfile() {
+      return isSignedIn() && exists(userDocPath());
+    }
+
+    function userRole() {
+      return hasUserProfile() ? get(userDocPath()).data.role : '';
+    }
+
+    function isAdmin() {
+      return isSignedIn() && userRole() == 'admin';
+    }
+
+    function isManagerOrAdmin() {
+      return isSignedIn() && userRole() in ['admin', 'manager'];
+    }
+
+    function isStaff() {
+      return isSignedIn() && userRole() in ['admin', 'manager', 'team_leader'];
+    }
+
+    function isValidAlnumId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDisbursementVoucher(data) {
+      return data.keys().hasAll(['voucherNumber', 'date', 'voucherType', 'paymentChannel', 'payeeName', 'totalAmount', 'status'])
+        && data.voucherNumber is string && data.voucherNumber.size() > 0 && data.voucherNumber.size() <= 40
+        && data.date is string && data.date.size() >= 8 && data.date.size() <= 20
+        && data.voucherType in ['cash_expense', 'bank_expense', 'petty_cash_advance', 'petty_cash_settlement']
+        && data.paymentChannel in ['cash', 'bank_misr', 'petty_cash']
+        && data.payeeName is string && data.payeeName.size() > 0 && data.payeeName.size() <= 200
+        && data.totalAmount is number && data.totalAmount >= 0
+        && data.status in ['draft', 'approved', 'posted']
+        && (!('items' in data) || (data.items is list && data.items.size() <= 100));
+    }
+
+    function isValidBoardMinute(data) {
+      return data.keys().hasAll(['minuteNumber', 'fiscalYear', 'date', 'meetingType', 'status'])
+        && data.minuteNumber is string && data.minuteNumber.size() > 0 && data.minuteNumber.size() <= 40
+        && data.fiscalYear is string && data.fiscalYear.size() > 0 && data.fiscalYear.size() <= 30
+        && data.date is string && data.date.size() >= 8 && data.date.size() <= 20
+        && data.meetingType in ['دوري', 'طارئ']
+        && data.status in ['draft', 'approved']
+        && (!('attendees' in data) || (data.attendees is list && data.attendees.size() <= 50))
+        && (!('decisions' in data) || (data.decisions is list && data.decisions.size() <= 100));
+    }
+
+    function isValidDonorRegistry(data) {
+      return data.keys().hasAll(['name', 'donorType', 'pledgeType', 'status'])
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 200
+        && data.donorType in ['فرد', 'مؤسسة / شركة', 'فاعل خير']
+        && data.pledgeType in ['كفالة شهرية', 'تبرع موسمي', 'داعم عام']
+        && data.status in ['نشط', 'متوقف']
+        && (!('monthlyPledgeAmount' in data) || (data.monthlyPledgeAmount is number && data.monthlyPledgeAmount >= 0));
+    }
+
+    function isValidInventoryStockMeta(data) {
+      return data.keys().hasAll(['itemName', 'ledgerCategory', 'unit', 'minStockThreshold'])
+        && data.itemName is string && data.itemName.size() > 0 && data.itemName.size() <= 200
+        && data.ledgerCategory is string && data.ledgerCategory.size() > 0 && data.ledgerCategory.size() <= 150
+        && data.unit is string && data.unit.size() > 0 && data.unit.size() <= 60
+        && data.minStockThreshold is number && data.minStockThreshold >= 0;
+    }
+
+    function isValidOrgDocument(data) {
+      return data.keys().hasAll(['archiveCode', 'title', 'category', 'correspondenceType', 'binderName', 'copyType', 'status'])
+        && data.keys().hasOnly([
+          'archiveCode', 'title', 'category', 'subType', 'checklistKey',
+          'correspondenceType', 'officialRefNumber', 'issuingAuthority',
+          'issueDate', 'expiryDate', 'isPermanent', 'fiscalYear',
+          'cabinet', 'shelf', 'binderName', 'binderOrder', 'copyType',
+          'custodian', 'fileUrl', 'fileName', 'status', 'tags', 'notes',
+          'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.archiveCode is string && data.archiveCode.size() > 0 && data.archiveCode.size() <= 40
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 250
+        && data.category in [
+          'التأسيس والتراخيص القانونية',
+          'التضامن الاجتماعي والحوكمة',
+          'المالية والبنوك والدفاتر',
+          'العقود والمقرات والأصول',
+          'الموظفون والمتطوعون',
+          'الصادر والوارد والمراسلات'
+        ]
+        && data.correspondenceType in ['وثيقة داخلية', 'صادر', 'وارد']
+        && data.binderName is string && data.binderName.size() > 0 && data.binderName.size() <= 160
+        && data.copyType in ['أصل', 'صورة طبق الأصل', 'صورة ضوئية', 'نسخة إلكترونية']
+        && data.status in ['ساري', 'قيد التجديد', 'منتهي', 'أرشيف تاريخي']
+        && (!('subType' in data) || (data.subType is string && data.subType.size() <= 120))
+        && (!('checklistKey' in data) || (data.checklistKey is string && data.checklistKey.size() <= 80))
+        && (!('officialRefNumber' in data) || (data.officialRefNumber is string && data.officialRefNumber.size() <= 100))
+        && (!('issuingAuthority' in data) || (data.issuingAuthority is string && data.issuingAuthority.size() <= 200))
+        && (!('issueDate' in data) || (data.issueDate is string && data.issueDate.size() <= 20))
+        && (!('expiryDate' in data) || (data.expiryDate is string && data.expiryDate.size() <= 20))
+        && (!('isPermanent' in data) || data.isPermanent is bool)
+        && (!('fiscalYear' in data) || (data.fiscalYear is string && data.fiscalYear.size() <= 30))
+        && (!('cabinet' in data) || (data.cabinet is string && data.cabinet.size() <= 120))
+        && (!('shelf' in data) || (data.shelf is string && data.shelf.size() <= 80))
+        && (!('binderOrder' in data) || (data.binderOrder is string && data.binderOrder.size() <= 40))
+        && (!('custodian' in data) || (data.custodian is string && data.custodian.size() <= 150))
+        && (!('fileUrl' in data) || (data.fileUrl is string && data.fileUrl.size() <= 1000))
+        && (!('fileName' in data) || (data.fileName is string && data.fileName.size() <= 250))
+        && (!('tags' in data) || (data.tags is string && data.tags.size() <= 300))
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 2000))
+        && (!('createdBy' in data) || (data.createdBy is string && data.createdBy.size() <= 150));
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn()
+        && request.auth.uid == userId
+        && request.resource.data.role == 'pending';
+      allow update, delete: if isAdmin();
+    }
+
+    match /settings/{settingsId} {
+      allow get: if settingsId == 'global' || isStaff();
+      allow list: if isStaff();
+      allow write: if isManagerOrAdmin();
+    }
+
+    match /beneficiaries/{document=**} {
+      allow read, create, update: if isManagerOrAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /volunteers/{document=**} {
+      allow read, update: if isStaff();
+      allow create, delete: if isAdmin();
+    }
+
+    match /volunteer_hours/{document=**} {
+      allow read, create, update: if isStaff();
+      allow delete: if isAdmin();
+    }
+
+    match /volunteer_ratings/{document=**} {
+      allow read, create, update: if isStaff();
+      allow delete: if isAdmin();
+    }
+
+    match /counters/{document=**} {
+      allow read, write: if isManagerOrAdmin();
+    }
+
+    match /audit_logs/{document=**} {
+      allow read: if isAdmin();
+      allow create: if isStaff();
+      allow update, delete: if false;
+    }
+
+    match /nomination_polls/{pollId} {
+      allow get: if true;
+      allow list, create, update, delete: if isManagerOrAdmin();
+    }
+
+    match /nomination_responses/{responseId} {
+      allow create: if request.resource.data.keys().hasAll(['pollId', 'phone', 'choice', 'status'])
+        && request.resource.data.pollId is string
+        && request.resource.data.pollId.size() > 0 && request.resource.data.pollId.size() <= 128
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() >= 8 && request.resource.data.phone.size() <= 30
+        && request.resource.data.choice is string
+        && request.resource.data.choice.size() > 0 && request.resource.data.choice.size() <= 200
+        && request.resource.data.status == 'pending'
+        && exists(/databases/$(database)/documents/nomination_polls/$(request.resource.data.pollId));
+      allow read, update, delete: if isManagerOrAdmin();
+    }
+
+    match /deliveries/{id} {
+      allow read, create, update: if isManagerOrAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /projects/{id} {
+      allow read, create, update: if isManagerOrAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /committees/{id} {
+      allow read, create, update: if isManagerOrAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /receipts/{id} {
+      allow read, create, update: if isManagerOrAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /general_assembly_members/{id} {
+      allow read, create, update: if isManagerOrAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /disbursement_vouchers/{voucherId} {
+      allow list: if isManagerOrAdmin();
+      allow get: if isManagerOrAdmin() && isValidAlnumId(voucherId);
+      allow delete: if isAdmin() && isValidAlnumId(voucherId);
+      allow create, update: if isManagerOrAdmin() && isValidAlnumId(voucherId) && isValidDisbursementVoucher(request.resource.data);
+    }
+
+    match /board_minutes/{minuteId} {
+      allow list: if isManagerOrAdmin();
+      allow get: if isManagerOrAdmin() && isValidAlnumId(minuteId);
+      allow delete: if isAdmin() && isValidAlnumId(minuteId);
+      allow create, update: if isManagerOrAdmin() && isValidAlnumId(minuteId) && isValidBoardMinute(request.resource.data);
+    }
+
+    match /donors_registry/{donorId} {
+      allow list: if isManagerOrAdmin();
+      allow get: if isManagerOrAdmin() && isValidAlnumId(donorId);
+      allow delete: if isAdmin() && isValidAlnumId(donorId);
+      allow create, update: if isManagerOrAdmin() && isValidAlnumId(donorId) && isValidDonorRegistry(request.resource.data);
+    }
+
+    match /inventory_stock_meta/{metaId} {
+      allow list: if isManagerOrAdmin();
+      allow get: if isManagerOrAdmin() && metaId is string && metaId.size() > 0 && metaId.size() <= 150;
+      allow delete: if isAdmin() && metaId is string && metaId.size() > 0 && metaId.size() <= 150;
+      allow create, update: if isManagerOrAdmin() && metaId is string && metaId.size() > 0 && metaId.size() <= 150 && isValidInventoryStockMeta(request.resource.data);
+    }
+
+    match /org_documents/{docId} {
+      allow list: if isManagerOrAdmin();
+      allow get: if isManagerOrAdmin() && isValidAlnumId(docId);
+      allow delete: if isAdmin() && isValidAlnumId(docId);
+      allow create, update: if isManagerOrAdmin() && isValidAlnumId(docId) && isValidOrgDocument(request.resource.data);
+    }
+
+    // إغلاق أي مسار غير مصرح به بشكل افتراضي (Zero-Trust)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
